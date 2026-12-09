@@ -25,42 +25,44 @@ impl<'a> Frame<'a> {
         let (sector,seq) = line.split_at(pipe); 
 
         if sector.is_empty() || seq.is_empty(){
-          return Err("Invalid line");
+          return Err("Invalid line:sector or seq is missing");
         }
 
         if let Some(colon) = sector.find(":"){
-          let (key,val) = sector.split_at(colon);
+        
+          let (key,val) = sector.split_at(colon+1);
           if key.is_empty() || val.is_empty(){
-            return Err("Invalid Line");
+            return Err("Invalid Line: sector_key or value missing");
           }
+          println!("val: {}",val);
           let sector_name = match val{
             "ALPHA"|"DELTA"|"GAMMA"|"OMEGA" => val,
-            _ => return Err("Invalid line")
+            _ => return Err("Invalid line: invalid sector")
           };
           frame.sector = sector_name;
         }else{
-          return Err("Invalid Line");
+          return Err("Invalid Line: missing pipe");
         }
 
         if let Some(colon) = seq.find(":"){
-          let (key,val) = seq.split_at(colon);
+          let (key,val) = seq.split_at(colon+1);
           if key.is_empty() || val.is_empty(){
-            return Err("Invalid line");
+            return Err("Invalid line: seq_key or value missing");
           }
-
+          println!("u32 val:{val}");
           let seq_num:u32 = match val.parse(){
             Ok(val) => val,
-            Err(_) => return Err("Invalid line")
+            Err(_) => return Err("Invalid line: unable to parse value into u32")
           }; 
          
           frame.seq = seq_num;
 
         }else{
-          return Err("Invalid line");
+          return Err("Invalid line: missing colon in seq");
         }
         let line_split: Vec<&str> = line.split(" ").collect();
         if line_split.len() > 3 || line_split.len() < 3{
-          return Err("Invalid Line");
+          return Err("Invalid Line: spaces split");
         }  
         let csv_values:&str = line_split.get(1).unwrap();
         let csv_values_split:Vec<&str> = csv_values.split(",").collect();
@@ -77,12 +79,12 @@ impl<'a> Frame<'a> {
           if let Ok(check_val) = u8::from_str_radix(&checksum[pos+1..],16){
             frame.checksum = check_val;
           }else{
-            return Err("Invalid line");
+            return Err("Invalid line: parsing to u8 error");
           }  
         
         }
         else{
-          return Err("Invalid line");
+          return Err("Invalid line: did not find #");
         }
       }else{
         return Err("Invalid line");
