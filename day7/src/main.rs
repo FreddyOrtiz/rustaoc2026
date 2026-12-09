@@ -141,11 +141,11 @@ fn solve_part2(input: &str) -> Result<u64, &'static str> {
     avgs.push((frame.seq,avg));
   }
 
-  let scores =avgs 
-      .windows(3) // yields `&[(u32, u32)]` of length 3
-      .filter(|w| w[0].1 < w[1].1 && w[1].1 < w[2].1 && (w[0].1 + w[1].1 + w[2].1) >= 250)
-      .map(|w| u64::from(w[2].0) * u64::from(w[2].1 - w[0].1))
-      .sum();
+  let scores =avgs
+    .windows(3) // yields `&[(u32, u32)]` of length 3
+    .filter(|w| w[0].1 < w[1].1 && w[1].1 < w[2].1 && (w[0].1 + w[1].1 + w[2].1) >= 250)
+    .map(|w| u64::from(w[2].0) * u64::from(w[2].1 - w[0].1))
+    .sum();
   Ok(scores)
 }
 
